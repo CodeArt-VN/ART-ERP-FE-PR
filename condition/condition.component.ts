@@ -1,3 +1,4 @@
+import { PR_ProgramConditionService } from '../.services/pr-program-condition.service';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -5,7 +6,6 @@ import { AlertController, LoadingController, ModalController, NavController } fr
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import {
 	BRA_BranchProvider,
 	CRM_ContactProvider,
@@ -29,6 +29,7 @@ export class ConditionComponent extends PageBase {
 	Count = 0;
 	Data = [];
 	constructor(
+		public programConditionService: PR_ProgramConditionService,
 		public pageProvider: PR_ProgramConditionProvider,
 		public programPartnerProvider: PR_ProgramPartnerProvider,
 		public programItemProvider: PR_ProgramItemProvider,
@@ -238,19 +239,11 @@ export class ConditionComponent extends PageBase {
 			if (this.Condition.Type == 'CONTACT') {
 				pathapi = 'ApplyContact';
 			}
-			let apiPath = {
-				method: 'POST',
-				url: function () {
-					return ApiSetting.apiDomain('PR/ProgramCondition/' + pathapi);
-				},
-			};
 			let request = {
 				IDProgram: this.Condition.IDProgram,
 				Ids: this.Data.map((s) => s.Id),
 			};
-			this.commonService
-				.connect(apiPath.method, apiPath.url(), request)
-				.toPromise()
+			this.programConditionService.postCondition(pathapi, request)
 				.then((result: any) => {
 					console.log(result);
 				})
@@ -262,16 +255,8 @@ export class ConditionComponent extends PageBase {
 	}
 	requestData(pathapi) {
 		if (this.Condition.Type != 'REWARD') {
-			let apiPath = {
-				method: 'GET',
-				url: function () {
-					return ApiSetting.apiDomain('PR/ProgramCondition/' + pathapi);
-				},
-			};
 			let query = this.setQuery();
-			this.commonService
-				.connect(apiPath.method, apiPath.url(), query)
-				.toPromise()
+			this.programConditionService.getCondition(pathapi, query)
 				.then((result: any) => {
 					this.Count = result.length;
 					this.Data = result;

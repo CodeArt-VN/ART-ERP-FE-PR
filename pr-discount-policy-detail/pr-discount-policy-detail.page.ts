@@ -10,13 +10,12 @@ import {
 	PR_ProgramConditionProvider,
 	PR_ProgramItemProvider,
 	PR_ProgramPartnerProvider,
-	PR_ProgramProvider,
 	PR_ProgramRewardProvider,
 	WMS_ItemProvider,
 } from 'src/app/services/static/services.service';
+import { PR_ProgramService } from '../.services/pr-program.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { ConditionComponent } from '../condition/condition.component';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { Subject, concat, of } from 'rxjs';
 import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators';
 
@@ -32,7 +31,7 @@ export class PRDiscountPolicyDetailPage extends PageBase {
 	NumberItem = 0;
 	TypeReward;
 	constructor(
-		public pageProvider: PR_ProgramProvider,
+		public pageProvider: PR_ProgramService,
 		public programPartnerProvider: PR_ProgramPartnerProvider,
 		public programItemProvider: PR_ProgramItemProvider,
 		public programConditionProvider: PR_ProgramConditionProvider,
@@ -266,15 +265,8 @@ export class PRDiscountPolicyDetailPage extends PageBase {
 		this.ConditionReward.splice(i, 1);
 	}
 	countPartner(id) {
-		let apiPath = {
-			method: 'GET',
-			url: function (id) {
-				return ApiSetting.apiDomain('PR/Program/CountPartner/') + id;
-			},
-		};
-		this.commonService
-			.connect(apiPath.method, apiPath.url(id), null)
-			.toPromise()
+		this.pageProvider
+			.countPartner(id)
 			.then((result: any) => {
 				this.NumberPartner = result;
 			})
@@ -283,15 +275,8 @@ export class PRDiscountPolicyDetailPage extends PageBase {
 			});
 	}
 	countItem(id) {
-		let apiPath = {
-			method: 'GET',
-			url: function (id) {
-				return ApiSetting.apiDomain('PR/Program/CountItem/') + id;
-			},
-		};
-		this.commonService
-			.connect(apiPath.method, apiPath.url(id), null)
-			.toPromise()
+		this.pageProvider
+			.countItem(id)
 			.then((result: any) => {
 				this.NumberItem = result;
 			})

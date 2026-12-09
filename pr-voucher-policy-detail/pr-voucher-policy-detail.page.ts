@@ -1,14 +1,19 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { PR_ProgramService } from 'src/app/pages/PR/.services/pr-program.service';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import { BRA_BranchProvider, PR_ProgramItemProvider, PR_ProgramPartnerProvider, PR_ProgramProvider, SYS_SchemaProvider } from 'src/app/services/static/services.service';
+import {
+	BRA_BranchProvider,
+	PR_ProgramItemProvider,
+	PR_ProgramPartnerProvider,
+} from 'src/app/services/static/services.service';
+import { BI_SchemaService } from 'src/app/pages/BI/.services/bi-schema.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { ConditionComponent } from '../condition/condition.component';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 import { ProgramVoucherPage } from '../pr-program-voucher/pr-program-voucher.page';
 
 @Component({
@@ -24,7 +29,7 @@ export class PRVoucherPolicyDetailPage extends PageBase {
 	NumberItem = 0;
 	schema: any;
 	constructor(
-		public pageProvider: PR_ProgramProvider,
+		public pageProvider: PR_ProgramService,
 		public programPartnerProvider: PR_ProgramPartnerProvider,
 		public programItemProvider: PR_ProgramItemProvider,
 		public branchProvider: BRA_BranchProvider,
@@ -38,7 +43,7 @@ export class PRVoucherPolicyDetailPage extends PageBase {
 		public loadingController: LoadingController,
 		public commonService: CommonService,
 		public modalController: ModalController,
-		public schemaService: SYS_SchemaProvider
+		public schemaService: BI_SchemaService
 	) {
 		super();
 		this.formGroup = formBuilder.group({
@@ -106,12 +111,9 @@ export class PRVoucherPolicyDetailPage extends PageBase {
 			this.formGroup.controls._Filter.setValue(JSON.parse(this.item.Filter));
 		}
 
-		this.schemaService.commonService
-			.connect('GET', 'BI/Schema/GetSchemaByCode', { Code: 'WMS_Item', Type: 'DBTable' })
-			.toPromise()
-			.then((value: any) => {
-				if (value) this.schema = value;
-			});
+		this.schemaService.getSchemaByCode({ Code: 'WMS_Item', Type: 'DBTable' }).then((value: any) => {
+			if (value) this.schema = value;
+		});
 	}
 
 	changeIsGenerateVoucher() {
@@ -210,15 +212,8 @@ export class PRVoucherPolicyDetailPage extends PageBase {
 		this.saveChange();
 	}
 	countPartner(id) {
-		let apiPath = {
-			method: 'GET',
-			url: function (id) {
-				return ApiSetting.apiDomain('PR/Program/CountPartner/') + id;
-			},
-		};
-		this.commonService
-			.connect(apiPath.method, apiPath.url(id), null)
-			.toPromise()
+		
+		this.pageProvider.countPartner(id)
 			.then((result: any) => {
 				this.NumberPartner = result;
 			})
@@ -227,15 +222,8 @@ export class PRVoucherPolicyDetailPage extends PageBase {
 			});
 	}
 	countItem(id) {
-		let apiPath = {
-			method: 'GET',
-			url: function (id) {
-				return ApiSetting.apiDomain('PR/Program/CountItem/') + id;
-			},
-		};
-		this.commonService
-			.connect(apiPath.method, apiPath.url(id), null)
-			.toPromise()
+		
+		this.pageProvider.countItem(id)
 			.then((result: any) => {
 				this.NumberItem = result;
 			})
@@ -287,12 +275,7 @@ export class PRVoucherPolicyDetailPage extends PageBase {
 						cssClass: 'danger-btn',
 						handler: () => {
 							let publishEventCode = this.pageConfig.pageName;
-							let apiPath = {
-								method: 'POST',
-								url: function () {
-									return ApiSetting.apiDomain('PR/Program/ChangeStatus/');
-								},
-							};
+							
 
 							if (this.submitAttempt == false) {
 								this.submitAttempt = true;
@@ -300,9 +283,7 @@ export class PRVoucherPolicyDetailPage extends PageBase {
 									Ids: [this.id],
 									Status: Status,
 								};
-								this.pageProvider.commonService
-									.connect(apiPath.method, apiPath.url(), postDTO)
-									.toPromise()
+								this.pageProvider.changeStatus(postDTO)
 									.then((savedItem: any) => {
 										if (publishEventCode) {
 											this.env.publishEvent({

@@ -5,12 +5,13 @@ import { AlertController, Config, LoadingController, ModalController, NavControl
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import { BRA_BranchProvider, PR_ProgramProvider, SYS_SchemaProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider } from 'src/app/services/static/services.service';
+import { BI_SchemaService } from 'src/app/pages/BI/.services/bi-schema.service';
+import { PR_ProgramService } from '../.services/pr-program.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { ConditionComponent } from '../condition/condition.component';
 import { Prop } from 'ionicons/dist/types/stencil-public-runtime';
 import { ProgramVoucherPage } from '../pr-program-voucher/pr-program-voucher.page';
-import { ApiSetting } from 'src/app/services/static/api-setting';
 @Component({
 	selector: 'app-pr-program-detail',
 	templateUrl: './pr-program-detail.page.html',
@@ -100,7 +101,7 @@ export class PRProgramDetailPage extends PageBase {
 	];
 
 	constructor(
-		public pageProvider: PR_ProgramProvider,
+		public pageProvider: PR_ProgramService,
 		public branchProvider: BRA_BranchProvider,
 		public env: EnvService,
 		public navCtrl: NavController,
@@ -111,7 +112,7 @@ export class PRProgramDetailPage extends PageBase {
 		public loadingController: LoadingController,
 		public commonService: CommonService,
 		public modalController: ModalController,
-		public schemaService: SYS_SchemaProvider
+		public schemaService: BI_SchemaService
 	) {
 		super();
 		this.formGroup = formBuilder.group({
@@ -335,9 +336,7 @@ export class PRProgramDetailPage extends PageBase {
 		this._dataSouceDimension = undefined;
 		this.configHaving = undefined;
 		if (code == 'CONTACT') {
-			this.schemaService.commonService
-				.connect('GET', 'BI/Schema/GetSchemaByCode', { Code: 'CRM_Contact_Sales_Loyalty', Type: 'DBView' })
-				.toPromise()
+			this.schemaService.getSchemaByCode({ Code: 'CRM_Contact_Sales_Loyalty', Type: 'DBView' })
 				.then((value: any) => {
 					if (value) this.schema = value;
 					if (this.formGroup.controls.ConfigContact.value) {
@@ -364,9 +363,7 @@ export class PRProgramDetailPage extends PageBase {
 					console.log(this.schema);
 				});
 		} else if (code == 'ITEM') {
-			this.schemaService.commonService
-				.connect('GET', 'BI/Schema/GetSchemaByCode', { Code: 'WMS_Item', Type: 'DBTable' })
-				.toPromise()
+			this.schemaService.getSchemaByCode({ Code: 'WMS_Item', Type: 'DBTable' })
 				.then((value: any) => {
 					if (value) this.schema = value;
 					if (this.formGroup.controls.ConfigItem.value) {
@@ -377,9 +374,7 @@ export class PRProgramDetailPage extends PageBase {
 					console.log(this.schema);
 				});
 		} else {
-			this.schemaService.commonService
-				.connect('GET', 'BI/Schema/GetSchemaByCode', { Code: 'SALE_Order', Type: 'DBTable' })
-				.toPromise()
+			this.schemaService.getSchemaByCode({ Code: 'SALE_Order', Type: 'DBTable' })
 				.then((value: any) => {
 					if (value) this.schema = value;
 					if (this.formGroup.controls.ConfigBranch.value) {
@@ -412,9 +407,7 @@ export class PRProgramDetailPage extends PageBase {
 	loadSchema() {
 		this.config_Item = undefined;
 
-		this.schemaService.commonService
-			.connect('GET', 'BI/Schema/GetSchemaByCode', { Code: 'WMS_Item', Type: 'DBTable' })
-			.toPromise()
+		this.schemaService.getSchemaByCode({ Code: 'WMS_Item', Type: 'DBTable' })
 			.then((value: any) => {
 				if (value) this.schema_Item = value;
 				if (this.formGroup.controls.ConfigItem.value) {
@@ -433,9 +426,7 @@ export class PRProgramDetailPage extends PageBase {
 		this._dataSouceDimension_Contact = undefined;
 		this.configHaving_Contact = undefined;
 
-		this.schemaService.commonService
-			.connect('GET', 'BI/Schema/GetSchemaByCode', { Code: 'CRM_Contact_Sales_Loyalty', Type: 'DBView' })
-			.toPromise()
+		this.schemaService.getSchemaByCode({ Code: 'CRM_Contact_Sales_Loyalty', Type: 'DBView' })
 			.then((value: any) => {
 				if (value) this.schema_Contact = value;
 				if (this.formGroup.controls.ConfigContact.value) {
@@ -472,9 +463,7 @@ export class PRProgramDetailPage extends PageBase {
 		this._dataSouceDimension_Branch = undefined;
 		this.configHaving_Branch = undefined;
 
-		this.schemaService.commonService
-			.connect('GET', 'BI/Schema/GetSchemaByCode', { Code: 'SALE_Order', Type: 'DBTable' })
-			.toPromise()
+		this.schemaService.getSchemaByCode({ Code: 'SALE_Order', Type: 'DBTable' })
 			.then((value: any) => {
 				if (value) this.schema_Branch = value;
 				if (this.formGroup.controls.ConfigBranch.value) {
@@ -508,7 +497,7 @@ export class PRProgramDetailPage extends PageBase {
 	}
 
 	filterConfig_Item(e) {
-		let apiPath = '';
+		let schemaListPath = '';
 		let config: any;
 		let _schema = {
 			Id: this.schema_Item.Id,
@@ -517,7 +506,7 @@ export class PRProgramDetailPage extends PageBase {
 			Type: this.schema_Item.Type,
 		};
 
-		apiPath = 'ApplyItem';
+		schemaListPath = 'ApplyItem';
 		config = {
 			Schema: _schema,
 			CompareBy: [{ Property: 'Id' }, { Property: 'Code' }, { Property: 'Name' }],
@@ -550,7 +539,7 @@ export class PRProgramDetailPage extends PageBase {
 	}
 
 	filterConfig_Contact(e) {
-		let apiPath = '';
+		let schemaListPath = '';
 		let config: any;
 		let _schema = {
 			Id: this.schema_Contact.Id,
@@ -559,7 +548,7 @@ export class PRProgramDetailPage extends PageBase {
 			Type: this.schema_Contact.Type,
 		};
 
-		apiPath = 'ApplyContact';
+		schemaListPath = 'ApplyContact';
 		if (this._dataSouceDimension_Contact) this.appFilterHavingClause.onFormSubmit();
 		config = {
 			Schema: _schema,
@@ -595,7 +584,7 @@ export class PRProgramDetailPage extends PageBase {
 	}
 
 	filterConfig_Branch(e) {
-		let apiPath = '';
+		let schemaListPath = '';
 		let config: any;
 		let _schema = {
 			Id: this.schema_Branch.Id,
@@ -604,7 +593,7 @@ export class PRProgramDetailPage extends PageBase {
 			Type: this.schema_Branch.Type,
 		};
 
-		apiPath = 'ApplyBranch';
+		schemaListPath = 'ApplyBranch';
 		if (this._dataSouceDimension_Branch) this.appFilterHavingClause.onFormSubmit();
 		config = {
 			Schema: _schema,
@@ -958,22 +947,14 @@ export class PRProgramDetailPage extends PageBase {
 						cssClass: 'danger-btn',
 						handler: () => {
 							let publishEventCode = this.pageConfig.pageName;
-							let apiPath = {
-								method: 'POST',
-								url: function () {
-									return ApiSetting.apiDomain('PR/Program/ChangeStatus/');
-								},
-							};
-
 							if (this.submitAttempt == false) {
 								this.submitAttempt = true;
 								let postDTO = {
 									Ids: [this.id],
 									Status: Status,
 								};
-								this.pageProvider.commonService
-									.connect(apiPath.method, apiPath.url(), postDTO)
-									.toPromise()
+								this.pageProvider
+									.changeStatus(postDTO)
 									.then((savedItem: any) => {
 										if (publishEventCode) {
 											this.env.publishEvent({

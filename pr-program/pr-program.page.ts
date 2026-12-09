@@ -2,8 +2,8 @@ import { Component } from '@angular/core';
 import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
-import { ApiSetting } from 'src/app/services/static/api-setting';
-import { PR_ProgramProvider } from 'src/app/services/static/services.service';
+
+import { PR_ProgramService } from '../.services/pr-program.service';
 
 @Component({
 	selector: 'app-pr-program',
@@ -19,7 +19,7 @@ export class PRProgramPage extends PageBase {
 	ShowDisapprove = false;
 	statusList = [];
 	constructor(
-		public pageProvider: PR_ProgramProvider,
+		public pageProvider: PR_ProgramService,
 		public modalController: ModalController,
 		public popoverCtrl: PopoverController,
 		public alertCtrl: AlertController,
@@ -72,22 +72,13 @@ export class PRProgramPage extends PageBase {
 						cssClass: 'danger-btn',
 						handler: () => {
 							let publishEventCode = this.pageConfig.pageName;
-							let apiPath = {
-								method: 'POST',
-								url: function () {
-									return ApiSetting.apiDomain('PR/Program/ChangeStatus/');
-								},
-							};
-
 							if (this.submitAttempt == false) {
 								this.submitAttempt = true;
 								let postDTO = {
 									Ids: this.selectedItems.map((e) => e.Id),
 									Status: Status,
 								};
-								this.pageProvider.commonService
-									.connect(apiPath.method, apiPath.url(), postDTO)
-									.toPromise()
+								this.pageProvider.changeStatus(postDTO)
 									.then((savedItem: any) => {
 										if (publishEventCode) {
 											this.env.publishEvent({
@@ -171,7 +162,7 @@ export class PRProgramPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.pageProvider.commonService.connect('POST', ApiSetting.apiDomain('PR/Program/CopyProgram/'), selectedIds).toPromise()
+				this.pageProvider.copyProgram(selectedIds)
 			)
 			.then((result: boolean) => {
 				this.submitAttempt = false;

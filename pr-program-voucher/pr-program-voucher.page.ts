@@ -6,7 +6,8 @@ import { NavController, LoadingController, AlertController, ModalController } fr
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import { BRA_BranchProvider, PR_ProgramProvider, PR_ProgramVoucherProvider } from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, PR_ProgramProvider } from 'src/app/services/static/services.service';
+import { PR_ProgramVoucherService } from '../.services/pr-program-voucher.service';
 
 @Component({
 	selector: 'app-pr-program-voucher',
@@ -24,7 +25,7 @@ export class ProgramVoucherPage extends PageBase {
 	programFormGroup;
 	radixList = [];
 	constructor(
-		public pageProvider: PR_ProgramVoucherProvider,
+		public pageProvider: PR_ProgramVoucherService,
 		public programProvider: PR_ProgramProvider,
 		public env: EnvService,
 		public navCtrl: NavController,
@@ -93,7 +94,7 @@ export class ProgramVoucherPage extends PageBase {
 		this.env
 			.showLoading(
 				'Please wait for a few moments',
-				this.pageProvider.commonService.connect('UPLOAD', 'PR/ProgramVoucher/ImportVoucher/' + this.IDProgram, formData).toPromise()
+				this.pageProvider.importVoucher(this.IDProgram, formData)
 			)
 			.then((resp: any) => {
 				this.refresh();
@@ -137,7 +138,7 @@ export class ProgramVoucherPage extends PageBase {
 	generatedVoucher() {
 		let submitItem = this.getDirtyValues(this.programFormGroup);
 		let postDTO = { ...submitItem, IDProgram: this.IDProgram };
-		this.env.showLoading('Generating vouchers ....', this.pageProvider.commonService.connect('POST', 'PR/ProgramVoucher/GenerateVoucher', postDTO).toPromise()).then((_) => {
+		this.env.showLoading('Generating vouchers ....', this.pageProvider.generateVoucher(postDTO)).then((_) => {
 			this.env.showMessage('Generate vouchers success', 'success');
 			this.isModalVoucherConfig = false;
 			this.refresh();
