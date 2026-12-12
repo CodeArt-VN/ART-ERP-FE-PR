@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 
@@ -9,6 +9,7 @@ import { PR_ProgramService } from '../.services/pr-program.service';
 	selector: 'app-pr-discount-policy',
 	templateUrl: './pr-discount-policy.page.html',
 	styleUrls: ['./pr-discount-policy.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PRDiscountPolicyPage extends PageBase {
@@ -71,7 +72,8 @@ export class PRDiscountPolicyPage extends PageBase {
 									Ids: this.selectedItems.map((e) => e.Id),
 									Status: Status,
 								};
-								this.pageProvider.changeStatus(postDTO)
+								this.pageProvider
+									.changeStatus(postDTO)
 									.then((savedItem: any) => {
 										if (publishEventCode) {
 											this.env.publishEvent({

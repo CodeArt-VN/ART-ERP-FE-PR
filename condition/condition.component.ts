@@ -1,8 +1,8 @@
 import { PR_ProgramConditionService } from '../.services/pr-program-condition.service';
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -19,6 +19,7 @@ import {
 	selector: 'app-condition',
 	templateUrl: './condition.component.html',
 	styleUrls: ['./condition.component.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ConditionComponent extends PageBase {
@@ -243,7 +244,8 @@ export class ConditionComponent extends PageBase {
 				IDProgram: this.Condition.IDProgram,
 				Ids: this.Data.map((s) => s.Id),
 			};
-			this.programConditionService.postCondition(pathapi, request)
+			this.programConditionService
+				.postCondition(pathapi, request)
 				.then((result: any) => {
 					console.log(result);
 				})
@@ -256,7 +258,8 @@ export class ConditionComponent extends PageBase {
 	requestData(pathapi) {
 		if (this.Condition.Type != 'REWARD') {
 			let query = this.setQuery();
-			this.programConditionService.getCondition(pathapi, query)
+			this.programConditionService
+				.getCondition(pathapi, query)
 				.then((result: any) => {
 					this.Count = result.length;
 					this.Data = result;

@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -23,6 +23,7 @@ import { catchError, distinctUntilChanged, switchMap, tap } from 'rxjs/operators
 	selector: 'app-pr-discount-policy-detail',
 	templateUrl: './pr-discount-policy-detail.page.html',
 	styleUrls: ['./pr-discount-policy-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PRDiscountPolicyDetailPage extends PageBase {
@@ -135,7 +136,7 @@ export class PRDiscountPolicyDetailPage extends PageBase {
 										itemListSelected.push(result[0]);
 										itemListSelected = [...itemListSelected];
 										r._UoMs = result[0].UoMs;
-										(r._ItemSearchLoading = false),
+										((r._ItemSearchLoading = false),
 											(r._ItemSearchInput = searchInput$),
 											(r._ItemDataSource = concat(
 												of(itemListSelected),
@@ -155,7 +156,7 @@ export class PRDiscountPolicyDetailPage extends PageBase {
 															)
 													)
 												)
-											));
+											)));
 									}
 								});
 							});
