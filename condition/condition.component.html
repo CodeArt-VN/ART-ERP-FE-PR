@@ -19,71 +19,78 @@
 		<section class="table">
 			<form [formGroup]="formGroup">
 				<ng-container formArrayName="ConditionForm">
-					<div class="row" *ngFor="let c of ConditionForm.controls; let i = index">
-						<ng-container [formGroup]="c">
-							<div class="cell">
-								<ng-select
-									(change)="saveItemChange(c)"
-									[clearable]="false"
-									appendTo="#pr-condition"
-									formControlName="Attribute"
-									class="c-input"
-									[items]="AttributeOption"
-									bindLabel="Name"
-									bindValue="Id"
-									placeholder="Lọc theo"
-								></ng-select>
-							</div>
-							<div class="cell">
-								<ng-select
-									(change)="saveItemChange(c)"
-									[clearable]="false"
-									appendTo="#pr-condition"
-									formControlName="Operator"
-									class="c-input"
-									[items]="OperatorOption"
-									bindLabel="Name"
-									bindValue="Id"
-									placeholder="So sánh"
-								></ng-select>
-							</div>
-							<div class="cell">
-								<input type="text" (change)="saveItemChange(c)" formControlName="Value" class="c-input" placeholder="Value" />
-							</div>
-							<div class="ion-float-right">
-								<ion-button color="danger" (click)="removeConditionForm(i, c)" fill="outline" slot="end" size="small"
-									><ion-icon name="trash-outline"></ion-icon
-								></ion-button>
-							</div>
-						</ng-container>
-					</div>
+					@for (c of ConditionForm.controls; track c; let i = $index) {
+						<div class="row">
+							<ng-container [formGroup]="c">
+								<div class="cell">
+									<ng-select
+										(change)="saveItemChange(c)"
+										[clearable]="false"
+										appendTo="#pr-condition"
+										formControlName="Attribute"
+										class="c-input"
+										[items]="AttributeOption"
+										bindLabel="Name"
+										bindValue="Id"
+										placeholder="Lọc theo"
+									></ng-select>
+								</div>
+								<div class="cell">
+									<ng-select
+										(change)="saveItemChange(c)"
+										[clearable]="false"
+										appendTo="#pr-condition"
+										formControlName="Operator"
+										class="c-input"
+										[items]="OperatorOption"
+										bindLabel="Name"
+										bindValue="Id"
+										placeholder="So sánh"
+									></ng-select>
+								</div>
+								<div class="cell">
+									<input type="text" (change)="saveItemChange(c)" formControlName="Value" class="c-input" placeholder="Value" />
+								</div>
+								<div class="ion-float-right">
+									<ion-button color="danger" (click)="removeConditionForm(i, c)" fill="outline" slot="end" size="small"
+										><ion-icon name="trash-outline"></ion-icon
+									></ion-button>
+								</div>
+							</ng-container>
+						</div>
+					}
 				</ng-container>
 			</form>
 		</section>
 	</div>
-	<ng-container *ngIf="items?.length > 0 && Condition.Type != 'REWARD'">
+	@if (items?.length > 0 && Condition.Type != 'REWARD') {
 		<ion-item lines="none" class="border ion-margin-top">
 			<ion-text>Tìm thấy</ion-text>
 			<ion-label slot="end"
 				>{{ Count }}
-				<ion-text *ngIf="Condition.Type == 'ITEM'">{{ 'Product' | translate }}</ion-text>
-				<ion-text *ngIf="Condition.Type == 'CONTACT'">{{ 'Customer' | translate }}</ion-text>
+				@if (Condition.Type == 'ITEM') {
+					<ion-text>{{ 'Product' | translate }}</ion-text>
+				}
+				@if (Condition.Type == 'CONTACT') {
+					<ion-text>{{ 'Customer' | translate }}</ion-text>
+				}
 			</ion-label>
 		</ion-item>
-	</ng-container>
+	}
 </ion-content>
 
-<ion-footer collapse="fade" *ngIf="Condition.Type != 'REWARD'">
-	<ion-toolbar>
-		<div slot="start"></div>
-
-		<div slot="end">
-			<ion-button fill="outline" color="warning" (click)="closeModal()">
-				{{ 'Cancel' | translate }}
-			</ion-button>
-			<ion-button [strong]="true" (click)="applyData()">
-				{{ 'Apply' | translate }}
-			</ion-button>
-		</div>
-	</ion-toolbar>
-</ion-footer>
+@if (Condition.Type != 'REWARD') {
+	<ion-footer collapse="fade">
+		<ion-toolbar>
+			<div slot="start"></div>
+			<div slot="end">
+				<ion-button fill="outline" color="warning" (click)="closeModal()">
+					{{ 'Cancel' | translate }}
+				</ion-button>
+				<ion-button [strong]="true" (click)="applyData()">
+					{{ 'Apply' | translate }}
+				</ion-button>
+			</div>
+		</ion-toolbar>
+	</ion-footer>
+}

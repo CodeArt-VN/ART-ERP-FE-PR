@@ -1,16 +1,12 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { PR_ProgramService } from 'src/app/pages/PR/.services/pr-program.service';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
-import {
-	BRA_BranchProvider,
-	PR_ProgramItemProvider,
-	PR_ProgramPartnerProvider,
-} from 'src/app/services/static/services.service';
+import { BRA_BranchProvider, PR_ProgramItemProvider, PR_ProgramPartnerProvider } from 'src/app/services/static/services.service';
 import { BI_SchemaService } from 'src/app/pages/BI/.services/bi-schema.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { ConditionComponent } from '../condition/condition.component';
@@ -20,6 +16,7 @@ import { ProgramVoucherPage } from '../pr-program-voucher/pr-program-voucher.pag
 	selector: 'app-pr-voucher-policy-detail',
 	templateUrl: './pr-voucher-policy-detail.page.html',
 	styleUrls: ['./pr-voucher-policy-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PRVoucherPolicyDetailPage extends PageBase {
@@ -212,8 +209,8 @@ export class PRVoucherPolicyDetailPage extends PageBase {
 		this.saveChange();
 	}
 	countPartner(id) {
-		
-		this.pageProvider.countPartner(id)
+		this.pageProvider
+			.countPartner(id)
 			.then((result: any) => {
 				this.NumberPartner = result;
 			})
@@ -222,8 +219,8 @@ export class PRVoucherPolicyDetailPage extends PageBase {
 			});
 	}
 	countItem(id) {
-		
-		this.pageProvider.countItem(id)
+		this.pageProvider
+			.countItem(id)
 			.then((result: any) => {
 				this.NumberItem = result;
 			})
@@ -275,7 +272,6 @@ export class PRVoucherPolicyDetailPage extends PageBase {
 						cssClass: 'danger-btn',
 						handler: () => {
 							let publishEventCode = this.pageConfig.pageName;
-							
 
 							if (this.submitAttempt == false) {
 								this.submitAttempt = true;
@@ -283,7 +279,8 @@ export class PRVoucherPolicyDetailPage extends PageBase {
 									Ids: [this.id],
 									Status: Status,
 								};
-								this.pageProvider.changeStatus(postDTO)
+								this.pageProvider
+									.changeStatus(postDTO)
 									.then((savedItem: any) => {
 										if (publishEventCode) {
 											this.env.publishEvent({

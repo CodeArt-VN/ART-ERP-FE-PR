@@ -1,5 +1,5 @@
-import { Component } from '@angular/core';
-import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+import { AlertController, LoadingController, ModalController, NavController, PopoverController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { EnvService } from 'src/app/services/core/env.service';
 
@@ -9,6 +9,7 @@ import { PR_ProgramService } from '../.services/pr-program.service';
 	selector: 'app-pr-program',
 	templateUrl: './pr-program.page.html',
 	styleUrls: ['./pr-program.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PRProgramPage extends PageBase {
@@ -78,7 +79,8 @@ export class PRProgramPage extends PageBase {
 									Ids: this.selectedItems.map((e) => e.Id),
 									Status: Status,
 								};
-								this.pageProvider.changeStatus(postDTO)
+								this.pageProvider
+									.changeStatus(postDTO)
 									.then((savedItem: any) => {
 										if (publishEventCode) {
 											this.env.publishEvent({
@@ -160,11 +162,8 @@ export class PRProgramPage extends PageBase {
 		const selectedIds = this.selectedItems.map((x) => x.Id);
 
 		this.env
-			.showLoading(
-				'Please wait for a few moments',
-				this.pageProvider.copyProgram(selectedIds)
-			)
-			.then((result: boolean) => {
+			.showLoading('Please wait for a few moments', this.pageProvider.copyProgram(selectedIds))
+			.then((result: any) => {
 				this.submitAttempt = false;
 				if (!result) {
 					this.env.showMessage('Cannot copy, please try again', 'danger');

@@ -1,92 +1,75 @@
 <ion-header [translucent]="true">
-  <app-toolbar
-  [page]="this"
-  [ShowDelete]="ShowDelete"
-  [ShowSubmit]="ShowSubmit"
-  [ShowApprove]="ShowApprove"
-  [ShowDisapprove]="ShowDisapprove"
->
-</app-toolbar>
- 
+	<app-toolbar [page]="this" [ShowDelete]="ShowDelete" [ShowSubmit]="ShowSubmit" [ShowApprove]="ShowApprove" [ShowDisapprove]="ShowDisapprove"> </app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="header-table">
-  <app-data-table
-  style="width: fit-content; min-width: calc(100% - 32px)"
-  class="box-shadow responsive"
-  [rows]="items"
-  [trackBy]="'Id'"
-  [(selectedRows)]="selectedItems"
-  [showSpinner]="pageConfig.showSpinner"
-  [showFilter]="pageConfig.isShowSearch"
-  [(query)]="query"
-  (dataInfinite)="loadData($event)"
-  (filter)="onDatatableFilter($event)"
-  (sort)="onSort($event)"
-  (selectedRowsChange)="changeSelection($event)"
->
-  <datatable-column class="col-checkbox cell" [checkbox]="true"> </datatable-column>
-  <datatable-column class="col-id cell" name="#" property="Id">
-    <ng-template datatable-header-template>
-      <div class="col-id cell" (click)="sortToggle('Id')">
-        {{'Id' | translate}}
-        <ion-icon class="min-btn" *ngIf="sort.Id" [name]="sort.Id == 'Id'?'arrow-down': 'arrow-up'"></ion-icon>
-        <ion-icon
-          class="min-btn"
-          (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch"
-          *ngIf="query.Id"
-          name="search"
-          color="primary"
-        ></ion-icon>
-      </div>
-    </ng-template>
-    <ng-template let-i="row" datatable-cell-template>
-      <div  (click)="nav('pr-program/'+i.Id,'forward')" class="col-id cell">{{i.Id}}</div>
-    </ng-template>
-  </datatable-column>
+	<app-data-table
+		style="width: fit-content; min-width: calc(100% - 32px)"
+		class="box-shadow responsive"
+		[rows]="items"
+		[trackBy]="'Id'"
+		[(selectedRows)]="selectedItems"
+		[showSpinner]="pageConfig.showSpinner"
+		[showFilter]="pageConfig.isShowSearch"
+		[(query)]="query"
+		(dataInfinite)="loadData($event)"
+		(filter)="onDatatableFilter($event)"
+		(sort)="onSort($event)"
+		(selectedRowsChange)="changeSelection($event)"
+	>
+		<datatable-column class="col-checkbox cell" [checkbox]="true"> </datatable-column>
+		<datatable-column class="col-id cell" name="#" property="Id">
+			<ng-template datatable-header-template>
+				<div class="col-id cell" (click)="sortToggle('Id')">
+					{{'Id' | translate}} @if (sort.Id) {
+					<ion-icon class="min-btn" [name]="sort.Id == 'Id'?'arrow-down': 'arrow-up'"></ion-icon>
+					} @if (query.Id) {
+					<ion-icon class="min-btn" (click)="pageConfig.isShowSearch = !pageConfig.isShowSearch" name="search" color="primary"></ion-icon>
+					}
+				</div>
+			</ng-template>
+			<ng-template let-i="row" datatable-cell-template>
+				<div (click)="nav('pr-program/'+i.Id,'forward')" class="col-id cell">{{i.Id}}</div>
+			</ng-template>
+		</datatable-column>
 
-  <datatable-column class="col-name cell" name="Program name" property="Name">
-    <ng-template let-i="row" datatable-cell-template>
-      <div (click)="nav('pr-program/'+i.Id,'forward')" class="col-name cell">{{i.Name}}</div>
-    </ng-template>
-  </datatable-column>
+		<datatable-column class="col-name cell" name="Program name" property="Name">
+			<ng-template let-i="row" datatable-cell-template>
+				<div (click)="nav('pr-program/'+i.Id,'forward')" class="col-name cell">{{i.Name}}</div>
+			</ng-template>
+		</datatable-column>
 
-  <datatable-column class="col-date cell"  name="Time application" property="FromDate">
-    <ng-template datatable-filter-template> </ng-template>
-    <ng-template let-i="row" datatable-cell-template>
-      <div (click)="nav('pr-program/'+i.Id,'forward')" class="col-date cell">
-        {{i.FromDate | date: 'dd/MM/yyyy'}} -> {{i.ToDate ? (i.ToDate | date: 'dd/MM/yyyy') : ('No expiry' | translate)}}
-      </div>
-    </ng-template>
-  </datatable-column>
+		<datatable-column class="col-date cell" name="Time application" property="FromDate">
+			<ng-template datatable-filter-template> </ng-template>
+			<ng-template let-i="row" datatable-cell-template>
+				<div (click)="nav('pr-program/'+i.Id,'forward')" class="col-date cell">
+					{{i.FromDate | date: 'dd/MM/yyyy'}} -> {{i.ToDate ? (i.ToDate | date: 'dd/MM/yyyy') : ('No expiry' | translate)}}
+				</div>
+			</ng-template>
+		</datatable-column>
 
-  <datatable-column class="col-status cell" name="Used/Limit" property="NumberOfCopy">
-    <ng-template datatable-filter-template> </ng-template>
-    <ng-template let-i="row" datatable-cell-template>
-      <div (click)="nav('pr-program/'+i.Id,'forward')" class="col-status cell">
-        {{i.NumberOfUsed || 0}}/{{i.NumberOfCopy != null ? i.NumberOfCopy : (i.NumberOfGeneratedVoucher != null ? i.NumberOfGeneratedVoucher : 0)}}
-      </div>
-    </ng-template>
-  </datatable-column>
+		<datatable-column class="col-status cell" name="Used/Limit" property="NumberOfCopy">
+			<ng-template datatable-filter-template> </ng-template>
+			<ng-template let-i="row" datatable-cell-template>
+				<div (click)="nav('pr-program/'+i.Id,'forward')" class="col-status cell">
+					{{i.NumberOfUsed || 0}}/{{i.NumberOfCopy != null ? i.NumberOfCopy : (i.NumberOfGeneratedVoucher != null ? i.NumberOfGeneratedVoucher : 0)}}
+				</div>
+			</ng-template>
+		</datatable-column>
 
-  <datatable-column class="col-status cell" name="Status" property="Status">
-    <ng-template datatable-filter-template>
-      <select
-        (change)="refresh()"
-        class="c-input c-dropdown"
-        [ngModelOptions]="{standalone: true}"
-        [(ngModel)]="query.Status"
-        [ngClass]="{active: query.Status}"
-      >
-        <option value="">{{'All' | translate}}</option>
-        <option disabled value="">----------</option>
-        <option *ngFor="let t of statusList" [value]="t.Code">{{t.Name}}</option>
-      </select>
-    </ng-template>
-    <ng-template let-i="row" datatable-cell-template>
-      <div (click)="nav('pr-program/'+i.Id,'forward')" class="col-status cell">{{i.Status}}</div>
-    </ng-template>
-  </datatable-column>
-
-</app-data-table>
+		<datatable-column class="col-status cell" name="Status" property="Status">
+			<ng-template datatable-filter-template>
+				<select (change)="refresh()" class="c-input c-dropdown" [ngModelOptions]="{standalone: true}" [(ngModel)]="query.Status" [ngClass]="{active: query.Status}">
+					<option value="">{{'All' | translate}}</option>
+					<option disabled value="">----------</option>
+					@for (t of statusList; track t) {
+					<option [value]="t.Code">{{t.Name}}</option>
+					}
+				</select>
+			</ng-template>
+			<ng-template let-i="row" datatable-cell-template>
+				<div (click)="nav('pr-program/'+i.Id,'forward')" class="col-status cell">{{i.Status}}</div>
+			</ng-template>
+		</datatable-column>
+	</app-data-table>
 </ion-content>

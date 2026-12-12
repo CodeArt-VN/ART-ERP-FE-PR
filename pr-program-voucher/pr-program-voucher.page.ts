@@ -1,7 +1,7 @@
-import { Component, ChangeDetectorRef, ViewChild } from '@angular/core';
+import { Component, ChangeDetectorRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { ActivatedRoute, NavigationExtras } from '@angular/router';
-import { NavController, LoadingController, AlertController, ModalController } from '@ionic/angular';
+import { NavController, LoadingController, AlertController, ModalController } from '@ionic/angular/lazy';
 
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
@@ -13,6 +13,7 @@ import { PR_ProgramVoucherService } from '../.services/pr-program-voucher.servic
 	selector: 'app-pr-program-voucher',
 	templateUrl: './pr-program-voucher.page.html',
 	styleUrls: ['./pr-program-voucher.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class ProgramVoucherPage extends PageBase {
@@ -92,10 +93,7 @@ export class ProgramVoucherPage extends PageBase {
 		const formData: FormData = new FormData();
 		formData.append('fileKey', event.target.files[0], event.target.files[0].name);
 		this.env
-			.showLoading(
-				'Please wait for a few moments',
-				this.pageProvider.importVoucher(this.IDProgram, formData)
-			)
+			.showLoading('Please wait for a few moments', this.pageProvider.importVoucher(this.IDProgram, formData))
 			.then((resp: any) => {
 				this.refresh();
 				if (resp.ErrorList && resp.ErrorList.length) {

@@ -3,36 +3,37 @@
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<div class="row-full shadow full-screen">
 			<div id="pr-deal" style="position: absolute; z-index: 30005"></div>
 			<ion-toolbar color="primary"> </ion-toolbar>
-
-			<div class="ion-padding" *ngIf="segmentView == 's1'">
+			@if (segmentView == 's1') {
+			<div class="ion-padding">
 				<ion-grid fixed>
 					<form [formGroup]="formGroup">
 						<ion-row class="hr-group">
 							<ion-col size="12" size-sm size-xl="5">
-								<ion-row *ngIf="item.Id" hidden>
+								@if (item.Id) {
+								<ion-row hidden>
 									<ion-col size="12">
-										<div class="c-control" *ngIf="item.Id">
+										@if (item.Id) {
+										<div class="c-control">
 											<label class="c-label" for="Id">{{'Id' | translate}}</label>
 											<input class="c-input" id="Id" formControlName="Id" type="number" />
 										</div>
+										}
 									</ion-col>
 								</ion-row>
-
+								}
 								<ion-row>
 									<ion-col size="12">
 										<div class="c-control">
 											<label class="c-label" for="IDItem"
-												>{{'Select product' | translate}}
-												<span
-													*ngIf="!formGroup.controls.IDItem.valid && !formGroup.controls.IDItem.pending && (formGroup.controls.IDItem.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'Select product' | translate}} @if (!formGroup.controls.IDItem.valid && !formGroup.controls.IDItem.pending &&
+												(formGroup.controls.IDItem.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<ng-select
 												#IDItem
@@ -51,7 +52,8 @@
 												placeholder="Look for product"
 											>
 												<ng-template ng-option-tmp let-i="item" let-search="searchTerm">
-													<div *ngIf="i">
+													@if (i) {
+													<div>
 														<div>
 															<span>{{i.Name}}</span>
 														</div>
@@ -59,6 +61,7 @@
 															>#<b><span class="important" [ngOptionHighlight]="search">{{i.Id}} - {{i.Name}}</span></b></small
 														>
 													</div>
+													}
 												</ng-template>
 											</ng-select>
 										</div>
@@ -66,13 +69,10 @@
 									<ion-col size="12">
 										<div class="c-control">
 											<label class="c-label" for="IDItemUoM"
-												>{{'id-uom' | translate}}
-												<span
-													*ngIf="!formGroup.controls.IDItemUoM.valid && !formGroup.controls.IDItemUoM.pending && (formGroup.controls.IDItemUoM.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'id-uom' | translate}} @if (!formGroup.controls.IDItemUoM.valid && !formGroup.controls.IDItemUoM.pending &&
+												(formGroup.controls.IDItemUoM.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<ng-select
 												(change)="saveChange()"
@@ -89,18 +89,14 @@
 										</div>
 									</ion-col>
 								</ion-row>
-
 								<ion-row>
 									<ion-col size="12" size-xl="6">
 										<div class="c-control">
 											<label class="c-label" for="FromDate"
-												>{{'From date' | translate}}
-												<span
-													*ngIf="!formGroup.controls.FromDate.valid && !formGroup.controls.FromDate.pending && (formGroup.controls.FromDate.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'From date' | translate}} @if (!formGroup.controls.FromDate.valid && !formGroup.controls.FromDate.pending &&
+												(formGroup.controls.FromDate.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<input (change)="saveChange()" class="c-input" id="FromDate" formControlName="FromDate" type="date" />
 										</div>
@@ -108,30 +104,23 @@
 									<ion-col size="12" size-xl="6">
 										<div class="c-control">
 											<label class="c-label" for="ToDate"
-												>{{'To date' | translate}}
-												<span
-													*ngIf="!formGroup.controls.ToDate.valid && !formGroup.controls.ToDate.pending && (formGroup.controls.ToDate.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'To date' | translate}} @if (!formGroup.controls.ToDate.valid && !formGroup.controls.ToDate.pending &&
+												(formGroup.controls.ToDate.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<input (change)="saveChange()" class="c-input" id="ToDate" formControlName="ToDate" type="date" />
 										</div>
 									</ion-col>
 								</ion-row>
-
 								<ion-row>
 									<ion-col size="12" size-xl="6">
 										<div class="c-control">
 											<label class="c-label" for="FromHour"
-												>{{'Time frame from' | translate}}
-												<span
-													*ngIf="!formGroup.controls.FromHour.valid && !formGroup.controls.FromHour.pending && (formGroup.controls.FromHour.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'Time frame from' | translate}} @if (!formGroup.controls.FromHour.valid && !formGroup.controls.FromHour.pending &&
+												(formGroup.controls.FromHour.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<input (change)="saveChange()" class="c-input" id="FromHour" formControlName="FromHour" type="time" />
 										</div>
@@ -139,20 +128,16 @@
 									<ion-col size="12" size-xl="6">
 										<div class="c-control">
 											<label class="c-label" for="ToHour"
-												>{{'TO' | translate}}
-												<span
-													*ngIf="!formGroup.controls.ToHour.valid && !formGroup.controls.ToHour.pending && (formGroup.controls.ToHour.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'TO' | translate}} @if (!formGroup.controls.ToHour.valid && !formGroup.controls.ToHour.pending &&
+												(formGroup.controls.ToHour.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<input (change)="saveChange()" class="c-input" id="ToHour" formControlName="ToHour" type="time" />
 										</div>
 									</ion-col>
 								</ion-row>
 							</ion-col>
-
 							<ion-col size="12" size-sm size-xl="7">
 								<ion-row>
 									<ion-col size="12">
@@ -172,7 +157,6 @@
 										</div>
 									</ion-col>
 								</ion-row>
-
 								<ion-row>
 									<ion-col size="12">
 										<div class="c-control">
@@ -195,18 +179,14 @@
 										</div>
 									</ion-col>
 								</ion-row>
-
 								<ion-row>
 									<ion-col size="12">
 										<div class="c-control">
 											<label class="c-label" for="Price"
-												>{{'Price after discount' | translate}}
-												<span
-													*ngIf="!formGroup.controls.Price.valid && !formGroup.controls.Price.pending && (formGroup.controls.Price.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'Price after discount' | translate}} @if (!formGroup.controls.Price.valid && !formGroup.controls.Price.pending &&
+												(formGroup.controls.Price.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<input
 												placeholder="{{'Enter price after discount' | translate}}"
@@ -223,18 +203,14 @@
 										</div>
 									</ion-col>
 								</ion-row>
-
 								<ion-row>
 									<ion-col size="12" size-xl="6">
 										<div class="c-control">
 											<label class="c-label" for="Quantity"
-												>{{'Quantity' | translate}}
-												<span
-													*ngIf="!formGroup.controls.Quantity.valid && !formGroup.controls.Quantity.pending && (formGroup.controls.Quantity.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'Quantity' | translate}} @if (!formGroup.controls.Quantity.valid && !formGroup.controls.Quantity.pending &&
+												(formGroup.controls.Quantity.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<input (change)="saveChange()" class="c-input" id="Quantity" formControlName="Quantity" type="number" />
 										</div>
@@ -242,13 +218,10 @@
 									<ion-col size="12" size-xl="6">
 										<div class="c-control">
 											<label class="c-label" for="MaxPerOrder"
-												>{{'Limit on 1 order' | translate}}
-												<span
-													*ngIf="!formGroup.controls.MaxPerOrder.valid && !formGroup.controls.MaxPerOrder.pending && (formGroup.controls.MaxPerOrder.dirty || submitAttempt)"
-													ion-text
-													color="danger"
-													>(*)</span
-												>
+												>{{'Limit on 1 order' | translate}} @if (!formGroup.controls.MaxPerOrder.valid && !formGroup.controls.MaxPerOrder.pending &&
+												(formGroup.controls.MaxPerOrder.dirty || submitAttempt)) {
+												<span ion-text color="danger">(*)</span>
+												}
 											</label>
 											<input (change)="saveChange()" class="c-input" id="MaxPerOrder" formControlName="MaxPerOrder" type="number" />
 										</div>
@@ -259,7 +232,9 @@
 					</form>
 				</ion-grid>
 			</div>
+			}
 		</div>
 	</div>
+	}
 	<app-page-message [itemsLength]="item? 1: 0" [showSpinner]="pageConfig.showSpinner"></app-page-message>
 </ion-content>

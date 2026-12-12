@@ -43,24 +43,28 @@
 					<datatable-column class="col-code" name="Code" property="Code"></datatable-column>
 					<datatable-column class="col-name" name="Bussiness partner" property="_BussinessPartner">
 						<ng-template let-i="row" datatable-cell-template>
-							<b *ngIf="i._BussinessPartner?.Code"
-								><span [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="important">{{ i._BussinessPartner?.Code }} | </span></b
-							>
+							@if (i._BussinessPartner?.Code) {
+							<b><span [ngClass]="{ 'no-check-dirty': noCheckDirty }" class="important">{{ i._BussinessPartner?.Code }} | </span></b>
+							}
 							<span style="white-space: normal" class="important"> {{ i._BussinessPartner?.Name }}</span>
-							<span *ngIf="i._BussinessPartner?.WorkPhone">
+							@if (i._BussinessPartner?.WorkPhone) {
+							<span>
 								|
 								<small> <b class="important">{{ i._BussinessPartner?.WorkPhone }}</b></small></span
 							>
+							}
 						</ng-template>
 					</datatable-column>
 
 					<datatable-column class="col-remark" name="Used" property="IsUsed">
 						<ng-template let-i="row" datatable-cell-template>
-							<ion-icon *ngIf="i.IsUsed" color="success" name="checkmark-circle-outline"></ion-icon>
+							@if (i.IsUsed) {
+							<ion-icon color="success" name="checkmark-circle-outline"></ion-icon>
+							}
 						</ng-template>
 					</datatable-column>
 				</app-data-table>
-</div>
+			</div>
 		</div>
 
 		<ion-modal [isOpen]="isModalVoucherConfig" (willDismiss)="isModalVoucherConfig = false">
@@ -186,18 +190,11 @@
 
 				<ion-footer collapse="fade">
 					<ion-toolbar>
-						<div slot="start">
-						
-						</div>
+						<div slot="start"></div>
 						<div slot="end">
-							<ion-button [strong]="true" [disabled]="!pageConfig.canAddNewGeneratedVoucher"  (click)="generatedVoucher()">
-								{{ 'Generate' | translate }}
-							</ion-button>
-							<ion-button fill="outline" color="warning" (click)="isModalVoucherConfig = false">
-								{{ 'Cancel' | translate }}
-							</ion-button>
+							<ion-button [strong]="true" [disabled]="!pageConfig.canAddNewGeneratedVoucher" (click)="generatedVoucher()"> {{ 'Generate' | translate }} </ion-button>
+							<ion-button fill="outline" color="warning" (click)="isModalVoucherConfig = false"> {{ 'Cancel' | translate }} </ion-button>
 						</div>
-						
 					</ion-toolbar>
 				</ion-footer>
 			</ng-template>

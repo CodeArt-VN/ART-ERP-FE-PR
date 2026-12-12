@@ -1,7 +1,7 @@
-import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { FormArray, FormBuilder, FormControl, MinLengthValidator, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { AlertController, Config, LoadingController, ModalController, NavController } from '@ionic/angular';
+import { AlertController, Config, LoadingController, ModalController, NavController } from '@ionic/angular/lazy';
 import { PageBase } from 'src/app/page-base';
 import { CommonService } from 'src/app/services/core/common.service';
 import { EnvService } from 'src/app/services/core/env.service';
@@ -10,12 +10,12 @@ import { BI_SchemaService } from 'src/app/pages/BI/.services/bi-schema.service';
 import { PR_ProgramService } from '../.services/pr-program.service';
 import { lib } from 'src/app/services/static/global-functions';
 import { ConditionComponent } from '../condition/condition.component';
-import { Prop } from 'ionicons/dist/types/stencil-public-runtime';
 import { ProgramVoucherPage } from '../pr-program-voucher/pr-program-voucher.page';
 @Component({
 	selector: 'app-pr-program-detail',
 	templateUrl: './pr-program-detail.page.html',
 	styleUrls: ['./pr-program-detail.page.scss'],
+	changeDetection: ChangeDetectionStrategy.Eager,
 	standalone: false,
 })
 export class PRProgramDetailPage extends PageBase {
@@ -195,10 +195,9 @@ export class PRProgramDetailPage extends PageBase {
 				this.formGroup.get('Code').clearValidators();
 				this.formGroup.get('Code').updateValueAndValidity();
 			}
-			this.formGroup.controls.IsUnlimitedMaxValue.setValue(
-				this.formGroup.controls.IsUnlimitedMaxValue.value === true || this.formGroup.controls.MaxValue.value == null,
-				{ emitEvent: false }
-			);
+			this.formGroup.controls.IsUnlimitedMaxValue.setValue(this.formGroup.controls.IsUnlimitedMaxValue.value === true || this.formGroup.controls.MaxValue.value == null, {
+				emitEvent: false,
+			});
 			this.formGroup.controls.IsNoExpiry.setValue(this.formGroup.controls.IsNoExpiry.value === true || this.formGroup.controls.ToDate.value == null, {
 				emitEvent: false,
 			});
@@ -268,10 +267,9 @@ export class PRProgramDetailPage extends PageBase {
 	presentPopover(event, fg, groupName, filter) {
 		this.pickerGroupName = groupName;
 		this.formGroupMeasureBy = fg;
-		if (filter == "Contact") {
+		if (filter == 'Contact') {
 			this.isOpenPopover_Contact = true;
-		}
-		else if (filter == "Branch") {
+		} else if (filter == 'Branch') {
 			this.isOpenPopover_Branch = true;
 		}
 		this.popoverPub.event = event;
@@ -298,8 +296,7 @@ export class PRProgramDetailPage extends PageBase {
 					}),
 				],
 			};
-		}
-		else if (apply && this.isOpenPopover_Branch) {
+		} else if (apply && this.isOpenPopover_Branch) {
 			this.MeasureBy_Branch = [...this.MeasureBy_Branch, this.formGroupMeasureBy.getRawValue()];
 			this._dataSouceDimension_Branch = {
 				Fields: [
@@ -336,164 +333,154 @@ export class PRProgramDetailPage extends PageBase {
 		this._dataSouceDimension = undefined;
 		this.configHaving = undefined;
 		if (code == 'CONTACT') {
-			this.schemaService.getSchemaByCode({ Code: 'CRM_Contact_Sales_Loyalty', Type: 'DBView' })
-				.then((value: any) => {
-					if (value) this.schema = value;
-					if (this.formGroup.controls.ConfigContact.value) {
-						let configData = JSON.parse(this.formGroup.controls.ConfigContact.value);
-						this.config = configData.Transform.Filter;
-						this.MeasureBy = configData.MeasureBy;
-						if (this.MeasureBy?.length > 0) {
-							this._dataSouceDimension = {
-								Fields: [
-									...this.MeasureBy.map((x) => {
-										return {
-											PropertyType: 'Field',
-											Name: `${x.Method}(${x.Property})`,
-											Code: `${x.Method}(${x.Property})`,
-											DataType: 'decimal',
-										};
-									}),
-								],
-							};
-						}
-						this.configHaving = configData.HavingClause;
+			this.schemaService.getSchemaByCode({ Code: 'CRM_Contact_Sales_Loyalty', Type: 'DBView' }).then((value: any) => {
+				if (value) this.schema = value;
+				if (this.formGroup.controls.ConfigContact.value) {
+					let configData = JSON.parse(this.formGroup.controls.ConfigContact.value);
+					this.config = configData.Transform.Filter;
+					this.MeasureBy = configData.MeasureBy;
+					if (this.MeasureBy?.length > 0) {
+						this._dataSouceDimension = {
+							Fields: [
+								...this.MeasureBy.map((x) => {
+									return {
+										PropertyType: 'Field',
+										Name: `${x.Method}(${x.Property})`,
+										Code: `${x.Method}(${x.Property})`,
+										DataType: 'decimal',
+									};
+								}),
+							],
+						};
 					}
-					this._schemaDetailsList = this.schema?.Fields;
-					console.log(this.schema);
-				});
+					this.configHaving = configData.HavingClause;
+				}
+				this._schemaDetailsList = this.schema?.Fields;
+				console.log(this.schema);
+			});
 		} else if (code == 'ITEM') {
-			this.schemaService.getSchemaByCode({ Code: 'WMS_Item', Type: 'DBTable' })
-				.then((value: any) => {
-					if (value) this.schema = value;
-					if (this.formGroup.controls.ConfigItem.value) {
-						let configData = JSON.parse(this.formGroup.controls.ConfigItem.value);
-						this.config = configData.Transform.Filter;
-					}
-					this._schemaDetailsList = this.schema?.Fields;
-					console.log(this.schema);
-				});
+			this.schemaService.getSchemaByCode({ Code: 'WMS_Item', Type: 'DBTable' }).then((value: any) => {
+				if (value) this.schema = value;
+				if (this.formGroup.controls.ConfigItem.value) {
+					let configData = JSON.parse(this.formGroup.controls.ConfigItem.value);
+					this.config = configData.Transform.Filter;
+				}
+				this._schemaDetailsList = this.schema?.Fields;
+				console.log(this.schema);
+			});
 		} else {
-			this.schemaService.getSchemaByCode({ Code: 'SALE_Order', Type: 'DBTable' })
-				.then((value: any) => {
-					if (value) this.schema = value;
-					if (this.formGroup.controls.ConfigBranch.value) {
-						let configData = JSON.parse(this.formGroup.controls.ConfigBranch.value);
-						this.config = configData.Transform.Filter;
-						this.MeasureBy = configData.MeasureBy;
-						if (this.MeasureBy?.length > 0) {
-							this._dataSouceDimension = {
-								Fields: [
-									...this.MeasureBy.map((x) => {
-										return {
-											PropertyType: 'Field',
-											Name: `${x.Method}(${x.Property})`,
-											Code: `${x.Method}(${x.Property})`,
-											DataType: 'decimal',
-										};
-									}),
-								],
-							};
-						}
-						this.configHaving = configData.HavingClause;
+			this.schemaService.getSchemaByCode({ Code: 'SALE_Order', Type: 'DBTable' }).then((value: any) => {
+				if (value) this.schema = value;
+				if (this.formGroup.controls.ConfigBranch.value) {
+					let configData = JSON.parse(this.formGroup.controls.ConfigBranch.value);
+					this.config = configData.Transform.Filter;
+					this.MeasureBy = configData.MeasureBy;
+					if (this.MeasureBy?.length > 0) {
+						this._dataSouceDimension = {
+							Fields: [
+								...this.MeasureBy.map((x) => {
+									return {
+										PropertyType: 'Field',
+										Name: `${x.Method}(${x.Property})`,
+										Code: `${x.Method}(${x.Property})`,
+										DataType: 'decimal',
+									};
+								}),
+							],
+						};
 					}
-					this._schemaDetailsList = this.schema?.Fields;
+					this.configHaving = configData.HavingClause;
+				}
+				this._schemaDetailsList = this.schema?.Fields;
 
-					console.log(this.schema);
-				});
+				console.log(this.schema);
+			});
 		}
 	}
 
 	loadSchema() {
 		this.config_Item = undefined;
 
-		this.schemaService.getSchemaByCode({ Code: 'WMS_Item', Type: 'DBTable' })
-			.then((value: any) => {
-				if (value) this.schema_Item = value;
-				if (this.formGroup.controls.ConfigItem.value) {
-					let configData = JSON.parse(this.formGroup.controls.ConfigItem.value);
-					this.config_Item = configData.Transform.Filter;
-				}
-				this._schemaDetailsList_Item = this.schema_Item?.Fields;
-				console.log(this.schema_Item);
-				if (this.config_Item?.Logicals.length > 0) {
-					this.hasFilterItem = true;
-				}
-			});
+		this.schemaService.getSchemaByCode({ Code: 'WMS_Item', Type: 'DBTable' }).then((value: any) => {
+			if (value) this.schema_Item = value;
+			if (this.formGroup.controls.ConfigItem.value) {
+				let configData = JSON.parse(this.formGroup.controls.ConfigItem.value);
+				this.config_Item = configData.Transform.Filter;
+			}
+			this._schemaDetailsList_Item = this.schema_Item?.Fields;
+			console.log(this.schema_Item);
+			if (this.config_Item?.Logicals.length > 0) {
+				this.hasFilterItem = true;
+			}
+		});
 
 		this.config_Contact = undefined;
 		this.MeasureBy_Contact = [];
 		this._dataSouceDimension_Contact = undefined;
 		this.configHaving_Contact = undefined;
 
-		this.schemaService.getSchemaByCode({ Code: 'CRM_Contact_Sales_Loyalty', Type: 'DBView' })
-			.then((value: any) => {
-				if (value) this.schema_Contact = value;
-				if (this.formGroup.controls.ConfigContact.value) {
-					let configData = JSON.parse(this.formGroup.controls.ConfigContact.value);
-					this.config_Contact = configData.Transform.Filter;
-					this.MeasureBy_Contact = configData.MeasureBy;
-					if (this.MeasureBy_Contact?.length > 0) {
-						this._dataSouceDimension_Contact = {
-							Fields: [
-								...this.MeasureBy_Contact.map((x) => {
-									return {
-										PropertyType: 'Field',
-										Name: `${x.Method}(${x.Property})`,
-										Code: `${x.Method}(${x.Property})`,
-										DataType: 'decimal',
-									};
-								}),
-							],
-						};
-					}
-					this.configHaving_Contact = configData.HavingClause;
+		this.schemaService.getSchemaByCode({ Code: 'CRM_Contact_Sales_Loyalty', Type: 'DBView' }).then((value: any) => {
+			if (value) this.schema_Contact = value;
+			if (this.formGroup.controls.ConfigContact.value) {
+				let configData = JSON.parse(this.formGroup.controls.ConfigContact.value);
+				this.config_Contact = configData.Transform.Filter;
+				this.MeasureBy_Contact = configData.MeasureBy;
+				if (this.MeasureBy_Contact?.length > 0) {
+					this._dataSouceDimension_Contact = {
+						Fields: [
+							...this.MeasureBy_Contact.map((x) => {
+								return {
+									PropertyType: 'Field',
+									Name: `${x.Method}(${x.Property})`,
+									Code: `${x.Method}(${x.Property})`,
+									DataType: 'decimal',
+								};
+							}),
+						],
+					};
 				}
-				this._schemaDetailsList_Contact = this.schema_Contact?.Fields;
-				console.log(this.schema_Contact);
-				if (this.config_Contact?.Logicals.length > 0 ||
-					this.MeasureBy_Contact?.length > 0 ||
-					this.configHaving_Contact?.Logicals?.length > 0) {
-					this.hasFilterContact = true;
-				}
-			});
+				this.configHaving_Contact = configData.HavingClause;
+			}
+			this._schemaDetailsList_Contact = this.schema_Contact?.Fields;
+			console.log(this.schema_Contact);
+			if (this.config_Contact?.Logicals.length > 0 || this.MeasureBy_Contact?.length > 0 || this.configHaving_Contact?.Logicals?.length > 0) {
+				this.hasFilterContact = true;
+			}
+		});
 
 		this.config_Branch = undefined;
 		this.MeasureBy_Branch = [];
 		this._dataSouceDimension_Branch = undefined;
 		this.configHaving_Branch = undefined;
 
-		this.schemaService.getSchemaByCode({ Code: 'SALE_Order', Type: 'DBTable' })
-			.then((value: any) => {
-				if (value) this.schema_Branch = value;
-				if (this.formGroup.controls.ConfigBranch.value) {
-					let configData = JSON.parse(this.formGroup.controls.ConfigBranch.value);
-					this.config_Branch = configData.Transform.Filter;
-					this.MeasureBy_Branch = configData.MeasureBy;
-					if (this.MeasureBy_Branch?.length > 0) {
-						this._dataSouceDimension_Branch = {
-							Fields: [
-								...this.MeasureBy_Branch.map((x) => {
-									return {
-										PropertyType: 'Field',
-										Name: `${x.Method}(${x.Property})`,
-										Code: `${x.Method}(${x.Property})`,
-										DataType: 'decimal',
-									};
-								}),
-							],
-						};
-					}
-					this.configHaving_Branch = configData.HavingClause;
+		this.schemaService.getSchemaByCode({ Code: 'SALE_Order', Type: 'DBTable' }).then((value: any) => {
+			if (value) this.schema_Branch = value;
+			if (this.formGroup.controls.ConfigBranch.value) {
+				let configData = JSON.parse(this.formGroup.controls.ConfigBranch.value);
+				this.config_Branch = configData.Transform.Filter;
+				this.MeasureBy_Branch = configData.MeasureBy;
+				if (this.MeasureBy_Branch?.length > 0) {
+					this._dataSouceDimension_Branch = {
+						Fields: [
+							...this.MeasureBy_Branch.map((x) => {
+								return {
+									PropertyType: 'Field',
+									Name: `${x.Method}(${x.Property})`,
+									Code: `${x.Method}(${x.Property})`,
+									DataType: 'decimal',
+								};
+							}),
+						],
+					};
 				}
-				this._schemaDetailsList_Branch = this.schema_Branch?.Fields;
-				console.log(this.schema_Branch);
-				if (this.config_Branch?.Logicals.length > 0 ||
-					this.MeasureBy_Branch?.length > 0 ||
-					this.configHaving_Branch?.Logicals?.length > 0) {
-					this.hasFilterBranch = true;
-				}
-			});
+				this.configHaving_Branch = configData.HavingClause;
+			}
+			this._schemaDetailsList_Branch = this.schema_Branch?.Fields;
+			console.log(this.schema_Branch);
+			if (this.config_Branch?.Logicals.length > 0 || this.MeasureBy_Branch?.length > 0 || this.configHaving_Branch?.Logicals?.length > 0) {
+				this.hasFilterBranch = true;
+			}
+		});
 	}
 
 	filterConfig_Item(e) {
@@ -517,21 +504,15 @@ export class PRProgramDetailPage extends PageBase {
 		this.formGroup.controls.ConfigItem.markAsDirty();
 		this.formGroup.controls.IsApplyAllProduct.markAsDirty();
 
-		if (config.Transform.Filter.Logicals.length > 0 ||
-			config.MeasureBy?.length > 0 ||
-			config.HavingClause?.Logicals?.length > 0
-		) {
+		if (config.Transform.Filter.Logicals.length > 0 || config.MeasureBy?.length > 0 || config.HavingClause?.Logicals?.length > 0) {
 			this.hasFilterItem = true;
-		}
-		else {
+		} else {
 			this.hasFilterItem = false;
 		}
 
-		if (config.Transform.Filter.Logicals.length <= 0
-		) {
+		if (config.Transform.Filter.Logicals.length <= 0) {
 			this.formGroup.controls.IsApplyAllProduct.setValue(true);
-		}
-		else {
+		} else {
 			this.formGroup.controls.IsApplyAllProduct.setValue(false);
 		}
 
@@ -561,22 +542,15 @@ export class PRProgramDetailPage extends PageBase {
 		this.formGroup.controls.ConfigContact.markAsDirty();
 		this.formGroup.controls.IsApplyAllCustomer.markAsDirty();
 
-		if (config.Transform.Filter.Logicals.length > 0 ||
-			config.MeasureBy?.length > 0 ||
-			config.HavingClause?.Logicals?.length > 0
-		) {
+		if (config.Transform.Filter.Logicals.length > 0 || config.MeasureBy?.length > 0 || config.HavingClause?.Logicals?.length > 0) {
 			this.hasFilterContact = true;
-		}
-		else {
+		} else {
 			this.hasFilterContact = false;
 		}
 
-		if (config.Transform.Filter.Logicals.length <= 0 &&
-			config.MeasureBy?.length <= 0
-		) {
+		if (config.Transform.Filter.Logicals.length <= 0 && config.MeasureBy?.length <= 0) {
 			this.formGroup.controls.IsApplyAllCustomer.setValue(true);
-		}
-		else {
+		} else {
 			this.formGroup.controls.IsApplyAllCustomer.setValue(false);
 		}
 
@@ -606,22 +580,15 @@ export class PRProgramDetailPage extends PageBase {
 		this.formGroup.controls.ConfigBranch.markAsDirty();
 		this.formGroup.controls.IsApplyAllBranch.markAsDirty();
 
-		if (config.Transform.Filter.Logicals.length > 0 ||
-			config.MeasureBy?.length > 0 ||
-			config.HavingClause?.Logicals?.length > 0
-		) {
+		if (config.Transform.Filter.Logicals.length > 0 || config.MeasureBy?.length > 0 || config.HavingClause?.Logicals?.length > 0) {
 			this.hasFilterBranch = true;
-		}
-		else {
+		} else {
 			this.hasFilterBranch = false;
 		}
 
-		if (config.Transform.Filter.Logicals.length <= 0 &&
-			config.MeasureBy?.length <= 0
-		) {
+		if (config.Transform.Filter.Logicals.length <= 0 && config.MeasureBy?.length <= 0) {
 			this.formGroup.controls.IsApplyAllBranch.setValue(true);
-		}
-		else {
+		} else {
 			this.formGroup.controls.IsApplyAllBranch.setValue(false);
 		}
 
@@ -690,8 +657,8 @@ export class PRProgramDetailPage extends PageBase {
 	getUsageDisplay() {
 		const used = this.item?.NumberOfUsed ?? 0;
 		const limit = this.formGroup.controls.IsGenerateVoucher.value
-			? this.formGroup.controls.NumberOfGeneratedVoucher.value ?? 0
-			: this.formGroup.controls.NumberOfCopy.value ?? 0;
+			? (this.formGroup.controls.NumberOfGeneratedVoucher.value ?? 0)
+			: (this.formGroup.controls.NumberOfCopy.value ?? 0);
 
 		return `${used || 0}`;
 	}
@@ -785,7 +752,7 @@ export class PRProgramDetailPage extends PageBase {
 			IsByPercent: false,
 			IsDiscount: false,
 			IsItemPromotion: false,
-			MaxGeneratePerCustomer: 0
+			MaxGeneratePerCustomer: 0,
 		};
 		this.formGroup.controls.IsUnlimitedMaxValue.setValue(false);
 		this.formGroup.controls.IsNoExpiry.setValue(false);

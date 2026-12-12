@@ -1,18 +1,18 @@
 <ion-header [translucent]="true">
 	<app-toolbar [page]="this">
-		<ion-button
-			title="{{'Open voucher list' | translate}}"
-			(click)="openVoucherList()"
-			*ngIf="this.formGroup.controls.IsGenerateVoucher.value && this.item && this.item.Id && this.pageConfig.showSpinner==false && this.formGroup.controls.Status.value =='Approved'"
-		>
+		@if (this.formGroup.controls.IsGenerateVoucher.value && this.item && this.item.Id && this.pageConfig.showSpinner==false && this.formGroup.controls.Status.value
+		=='Approved') {
+		<ion-button title="{{'Open voucher list' | translate}}" (click)="openVoucherList()">
 			<ion-icon slot="icon-only" name="wallet-outline"></ion-icon>
 		</ion-button>
+		}
 	</app-toolbar>
 </ion-header>
 
 <ion-content [fullscreen]="true" appScrollbarTheme class="ion-padding">
 	<div id="pr-program" style="position: absolute; z-index: 30005"></div>
-	<div class="main-view" *ngIf="item && pageConfig.showSpinner==false">
+	@if (item && pageConfig.showSpinner==false) {
+	<div class="main-view">
 		<div class="row-full shadow full-screen">
 			<ion-toolbar color="primary">
 				<ion-title>{{'Voucher design' | translate}}</ion-title>
@@ -69,17 +69,15 @@
 										>
 										</app-form-control>
 									</div>
-
-									<div class="c-control" *ngIf="!this.formGroup.controls.IsGenerateVoucher.value">
+									@if (!this.formGroup.controls.IsGenerateVoucher.value) {
+									<div class="c-control">
 										<label class="c-label" for="VoucherCode">
 											<ion-text class="ion-float-left">{{'Voucher code' | translate}}</ion-text>
-											<ion-text
-												*ngIf="formGroup.controls.Status.value == 'New'"
-												color="primary"
-												(click)="generateCodeVoucher()"
-												class="ion-float-right clickable"
+											@if (formGroup.controls.Status.value == 'New') {
+											<ion-text color="primary" (click)="generateCodeVoucher()" class="ion-float-right clickable"
 												>{{'Generate code' | translate}} <ion-icon title="{{'Generate code' | translate}}" name="alert-circle-outline"></ion-icon
 											></ion-text>
+											}
 										</label>
 										<app-input-control
 											[field]="{
@@ -92,7 +90,7 @@
 										>
 										</app-input-control>
 									</div>
-
+									}
 									<div class="c-control">
 										<app-form-control
 											[field]="{
@@ -105,7 +103,8 @@
 										>
 										</app-form-control>
 									</div>
-									<div class="c-control" *ngIf="!formGroup.controls.IsGenerateVoucher.value">
+									@if (!formGroup.controls.IsGenerateVoucher.value) {
+									<div class="c-control">
 										<app-form-control
 											[field]="{
 												id: 'NumberOfCopy',
@@ -117,7 +116,8 @@
 										>
 										</app-form-control>
 									</div>
-									<div class="c-control" *ngIf="formGroup.controls.IsGenerateVoucher.value">
+									} @if (formGroup.controls.IsGenerateVoucher.value) {
+									<div class="c-control">
 										<app-form-control
 											[field]="{
 													id: 'NumberOfGeneratedVoucher',
@@ -129,8 +129,8 @@
 										>
 										</app-form-control>
 									</div>
-
-									<div class="c-control" *ngIf="formGroup.controls.IsGenerateVoucher.value">
+									} @if (formGroup.controls.IsGenerateVoucher.value) {
+									<div class="c-control">
 										<app-form-control
 											[field]="{
 													id: 'VoucherPrefix',
@@ -142,7 +142,8 @@
 										>
 										</app-form-control>
 									</div>
-									<div class="c-control" *ngIf="formGroup.controls.IsGenerateVoucher.value">
+									} @if (formGroup.controls.IsGenerateVoucher.value) {
+									<div class="c-control">
 										<app-form-control
 											[field]="{
 													id: 'VoucherSuffix',
@@ -154,7 +155,8 @@
 										>
 										</app-form-control>
 									</div>
-									<div class="c-control" *ngIf="formGroup.controls.IsGenerateVoucher.value">
+									} @if (formGroup.controls.IsGenerateVoucher.value) {
+									<div class="c-control">
 										<app-form-control
 											[field]="{
 													id: 'VoucherCodeLength',
@@ -166,7 +168,8 @@
 										>
 										</app-form-control>
 									</div>
-									<div class="c-control" *ngIf="formGroup.controls.IsGenerateVoucher.value">
+									} @if (formGroup.controls.IsGenerateVoucher.value) {
+									<div class="c-control">
 										<app-form-control
 											[field]="{
 													id: 'VoucherIsUpperCase',
@@ -178,7 +181,8 @@
 										>
 										</app-form-control>
 									</div>
-									<div class="c-control" *ngIf="formGroup.controls.IsGenerateVoucher.value">
+									} @if (formGroup.controls.IsGenerateVoucher.value) {
+									<div class="c-control">
 										<app-form-control
 											[field]="{
 													id: 'VoucherIsBreak',
@@ -190,7 +194,8 @@
 										>
 										</app-form-control>
 									</div>
-									<div class="c-control" *ngIf="formGroup.controls.IsGenerateVoucher.value">
+									} @if (formGroup.controls.IsGenerateVoucher.value) {
+									<div class="c-control">
 										<app-form-control
 											[field]="{
 													id: 'VoucherBreakPartLength',
@@ -202,7 +207,8 @@
 										>
 										</app-form-control>
 									</div>
-									<div class="c-control" *ngIf="formGroup.controls.IsGenerateVoucher.value">
+									} @if (formGroup.controls.IsGenerateVoucher.value) {
+									<div class="c-control">
 										<app-form-control
 											[field]="{
 													id: 'VoucherBreakChar',
@@ -214,8 +220,8 @@
 										>
 										</app-form-control>
 									</div>
-
-									<div class="c-control" *ngIf="formGroup.controls.IsGenerateVoucher.value">
+									} @if (formGroup.controls.IsGenerateVoucher.value) {
+									<div class="c-control">
 										<app-form-control
 											[field]="{
 													id: 'VoucherRadix',
@@ -227,8 +233,8 @@
 										>
 										</app-form-control>
 									</div>
-
-									<div class="c-control" *ngIf="!formGroup.controls.IsGenerateVoucher.value">
+									} @if (!formGroup.controls.IsGenerateVoucher.value) {
+									<div class="c-control">
 										<app-form-control
 											[field]="{
                     id: 'MaxUsagePerCustomer',
@@ -240,6 +246,7 @@
 										>
 										</app-form-control>
 									</div>
+									}
 									<div class="c-control">
 										<ion-row>
 											<ion-col size="6" style="padding: 0px !important">
@@ -354,7 +361,6 @@
 											</ion-footer>
 										</ng-template>
 									</ion-modal>
-
 									<div class="c-control">
 										<ion-label>{{'Applicable products' | translate}}</ion-label>
 										<div class="c-input" style="margin-top: 7px">
@@ -362,20 +368,18 @@
 												<ion-toggle class="ion-float-left" (ionChange)="saveChange()" formControlName="IsApplyAllProduct"></ion-toggle>
 												<ion-text class="ion-float-left" style="padding-left: 10px">{{'All' | translate}}</ion-text>
 											</span>
-											<ion-button size="small" style="margin-top: -5.5px" *ngIf="formGroup.controls.IsApplyAllProduct.value" class="ion-float-right"
-												>{{'All products' | translate}}</ion-button
-											>
-											<ion-button
-												size="small"
-												style="margin-top: -5.5px"
-												*ngIf="!formGroup.controls.IsApplyAllProduct.value"
-												class="ion-float-right clickable"
-												(click)="isModalProduct = true "
-											>
+											@if (formGroup.controls.IsApplyAllProduct.value) {
+											<ion-button size="small" style="margin-top: -5.5px" class="ion-float-right">{{'All products' | translate}}</ion-button>
+											} @if (!formGroup.controls.IsApplyAllProduct.value) {
+											<ion-button size="small" style="margin-top: -5.5px" class="ion-float-right clickable" (click)="isModalProduct = true ">
 												<!-- ;condition('ITEM') -->
-												<ion-text *ngIf="NumberItem <= 0">{{'Specific products' | translate}}</ion-text>
-												<ion-text *ngIf="NumberItem > 0">{{NumberItem}} {{'Product' | translate}}</ion-text>
+												@if (NumberItem <= 0) {
+												<ion-text>{{'Specific products' | translate}}</ion-text>
+												} @if (NumberItem > 0) {
+												<ion-text>{{NumberItem}} {{'Product' | translate}}</ion-text>
+												}
 											</ion-button>
+											}
 										</div>
 									</div>
 									<div class="c-control">
@@ -385,19 +389,17 @@
 												<ion-toggle class="ion-float-left" (ionChange)="saveChange()" formControlName="IsApplyAllCustomer"></ion-toggle>
 												<ion-text class="ion-float-left" style="padding-left: 10px">{{'All' | translate}}</ion-text>
 											</span>
-											<ion-button size="small" style="margin-top: -5.5px" *ngIf="formGroup.controls.IsApplyAllCustomer.value" class="ion-float-right"
-												>{{'All customers' | translate}}g</ion-button
-											>
-											<ion-button
-												size="small"
-												style="margin-top: -5.5px"
-												*ngIf="!formGroup.controls.IsApplyAllCustomer.value"
-												class="ion-float-right clickable"
-												(click)="condition('CONTACT')"
-											>
-												<ion-text *ngIf="NumberPartner > 0">{{NumberPartner}} {{'Customer' | translate}}</ion-text>
-												<ion-text *ngIf="NumberPartner <= 0">{{'Specific customers' | translate}}</ion-text>
+											@if (formGroup.controls.IsApplyAllCustomer.value) {
+											<ion-button size="small" style="margin-top: -5.5px" class="ion-float-right">{{'All customers' | translate}}g</ion-button>
+											} @if (!formGroup.controls.IsApplyAllCustomer.value) {
+											<ion-button size="small" style="margin-top: -5.5px" class="ion-float-right clickable" (click)="condition('CONTACT')">
+												@if (NumberPartner > 0) {
+												<ion-text>{{NumberPartner}} {{'Customer' | translate}}</ion-text>
+												} @if (NumberPartner <= 0) {
+												<ion-text>{{'Specific customers' | translate}}</ion-text>
+												}
 											</ion-button>
+											}
 										</div>
 									</div>
 								</ion-col>
@@ -422,4 +424,5 @@
 			</ion-grid>
 		</div>
 	</div>
+	}
 </ion-content>
